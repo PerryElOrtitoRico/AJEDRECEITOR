@@ -1,6 +1,6 @@
 # docs/llm — orquestación de qwen/Gemma
 
-Método: `~/Escritorio/Hobbies/programacion/Proyectos/qwen-aprendizajes.md`. Plan: nota "Plan de implementación" del vault (Trabajo/Proyectos/Ajedrez).
+Método: `~/Escritorio/Hobbies/programacion/Proyectos/qwen-aprendizajes.md`. Plan: nota "Plan de implementación" del vault (Trabajo/Proyectos/FrancOS/AJEDRECEITOR).
 
 ## Cómo funciona una tarea
 - `tareas/Txx-*.md`: la tarea. Cabecera `<!-- archivos: <los que el modelo devuelve> | contexto: <solo lectura> -->`.
