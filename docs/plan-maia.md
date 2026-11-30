@@ -1,6 +1,6 @@
 # Plan: rival humano con Maia-2 (Fase 7)
 
-Estado: **borrador para aprobar** (30/11/2026). Nada implementado todavía.
+Estado: **aprobado e implementado** en la rama `maia` (30/11/2026). Falta que Franco lo pruebe en el celular.
 
 ## Para qué
 Hoy el rival es Stockfish "tonteado" (Skill Level y profundidad baja): juega raro, alterna jugadas perfectas con regalos sin sentido. Franco quiere un rival que juegue **como una persona de su nivel** (chess.com ~600, Lichess ~1100), sobre todo en el celular, una partida por día. Maia-2 (CSSLab, NeurIPS 2024) es una red entrenada con partidas de Lichess que predice qué jugaría un humano de cierto Elo.
@@ -52,6 +52,7 @@ flowchart LR
 **T0. Herramientas y modelo.** Instalar `uv`; en el scratch clonar `maia2-onnx`, `uv run --python 3.12` del exportador `rapid`; verificar `SHA256SUMS`. Copiar `maia2-rapid.int8.onnx` y `NOTICE` a `public/maia/` y el vocabulario a `src/core/maia-vocab.ts`. Copiar 20 posiciones de `fixtures/encoding.json` y `golden-rapid.json` a `tests/fixtures/maia/` (recortadas).
 
 **T1. Spike S5 (descartable, se borra al final).** `spikes/s5.html`: carga el modelo con `onnxruntime-web` en un Worker armado con Vite y hace una predicción. Medir carga y tiempo por jugada en `npx tauri dev` y en el Moto g24 power (APK). **Si en Android no anda o tarda más de ~2 s por jugada, paro y te aviso antes de seguir.**
+*Hecho distinto:* sin página aparte; se probó la app real en el navegador (carga + primera jugada 1,6 s) y con el modelo real en Node (30 posiciones iguales a PyTorch). El celular no estaba conectado: queda para la prueba de Franco.
 
 **T2. `core/maia.ts`.** `eloCategoria`, `codificar(fen)` (18×8×8, espejado si mueven negras), `jugadasLegales(fen)` con chessops + índice en el vocabulario, `decodificar(logits, fen)` (softmax sobre las legales), `probGanar(valor, fen)`, `sortear(jugadas, {minP, rng})`.
 Tests: paridad de codificación con los fixtures de IndieFoundry; enroque perdido y captura al paso; coronación de negras espejada; `sortear` con RNG fijo; `minP` descarta < 1 % pero conserva la mejor.
