@@ -10,7 +10,7 @@ Hoy el rival es Stockfish "tonteado" (Skill Level y profundidad baja): juega rar
 - **Solo Maia**: desaparecen los 5 niveles de Stockfish. Stockfish queda solo para la **pista** (como hoy).
 - **Sorteo con probabilidades**: Maia elige al azar según la probabilidad de cada jugada para ese Elo, descartando las de menos de 1 %. Puede equivocarse como una persona.
 - **Pausa humana**: espera un tiempo al azar antes de jugar y gasta su reloj.
-- **Archivo del modelo**: se genera una vez con `uv` (Python 3.12 aislado) y el exportador de IndieFoundry; el `.onnx` int8 (~27 MB) se **commitea** en `public/maia/`, como Stockfish en `public/engine/`.
+- **Archivo del modelo**: se genera una vez con `uv` (Python 3.12 aislado) y el exportador de IndieFoundry; el `.onnx` fp16 (42,5 MB; el int8 salió impreciso con onnxruntime actual) se **commitea** en `public/maia/`, como Stockfish en `public/engine/`.
 - **Tu Elo**: campo en "Nueva partida", recordado entre partidas.
 - **Tablas**: Maia acepta solo si la partida está pareja o va perdiendo (su probabilidad esperada de ganar ≤ 60 %); si no, la rechaza y sigue.
 
