@@ -5,6 +5,7 @@ import { AlmacenTauri } from '../adaptadores/almacen-tauri';
 import { AlmacenCapacitor, Permisos } from '../adaptadores/almacen-capacitor';
 import { Capacitor } from '@capacitor/core';
 import { Motor, type Trabajador } from '../adaptadores/motor';
+import { Maia, type TrabajadorMaia } from '../adaptadores/maia';
 import { Repositorio } from '../app/repositorio';
 import { pantallaAnalisis } from './analisis';
 import { pantallaJuego, type Nueva } from './juego';
@@ -15,6 +16,7 @@ export type Pantalla = { tipo: 'lista' } | { tipo: 'analisis'; archivo: string }
 export interface Ctx {
 	repo: Repositorio;
 	motor: Motor;
+	maia: Maia;
 	carpeta: string;
 	misNombres: string[];
 	ir: (p: Pantalla) => void;
@@ -26,11 +28,13 @@ const enAndroid = Capacitor.isNativePlatform();
 const almacen = enTauri ? new AlmacenTauri() : enAndroid ? new AlmacenCapacitor() : new AlmacenMemoria();
 // El Worker de verdad cumple Trabajador; solo difiere el tipo del evento.
 const motor = new Motor(() => new Worker('engine/stockfish-19-lite-single.js') as unknown as Trabajador);
+const maia = new Maia(() => new Worker(new URL('../adaptadores/maia-worker.ts', import.meta.url), { type: 'module' }) as unknown as TrabajadorMaia, new URL('maia/maia2-rapid.fp16.onnx', document.baseURI).href); // absoluta: el Worker resolvería relativo a assets/
 let salir: () => void = () => {};
 
 const ctx: Ctx = {
 	repo: new Repositorio(almacen),
 	motor,
+	maia,
 	carpeta: enTauri ? await (almacen as AlmacenTauri).carpeta() : enAndroid ? (almacen as AlmacenCapacitor).carpeta : '(navegador: en memoria, se pierde al cerrar)',
 	misNombres: ['FrancoStechina', 'Franco_Stechina'],
 	ir(p) {

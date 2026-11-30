@@ -1,4 +1,4 @@
-// Stockfish en un Worker, hablando UCI. Una búsqueda por vez (cola), con tiempo máximo y cancelación.
+// Stockfish en un Worker (para la pista), hablando UCI. Una búsqueda por vez (cola), con tiempo máximo y cancelación.
 import { comandoGo, comandoPosicion, comandosNivel, parsearBestmove } from '../core/uci';
 
 export interface Trabajador {
@@ -13,14 +13,7 @@ export interface Busqueda {
 	movetimeMs?: number;
 }
 
-// Calibrar jugando: el nivel 1 tiene que ganarle a alguien de ~500 en chess.com solo a veces.
-export const NIVELES: Busqueda[] = [
-	{ skill: 0, profundidad: 1 },
-	{ skill: 2, profundidad: 2 },
-	{ skill: 5, profundidad: 4 },
-	{ skill: 10, profundidad: 6 },
-	{ skill: 15, profundidad: 10 },
-];
+// Stockfish solo da la pista: el rival es Maia (adaptadores/maia.ts).
 export const PISTA: Busqueda = { skill: 20, movetimeMs: 500 };
 
 export class Motor {

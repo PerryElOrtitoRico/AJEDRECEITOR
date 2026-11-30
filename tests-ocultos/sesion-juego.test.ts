@@ -2,12 +2,12 @@ import { crearSesion, deshacer, fenActual, jugadas, mover, porTiempo, rendirse, 
 import { escribirPgn, leerPgn } from '../src/adaptadores/pgnio';
 
 const nueva = (miColor: 'blancas' | 'negras' = 'blancas') =>
-	crearSesion({ miColor, nivel: 2, baseSeg: 60, incSeg: 2, miNombre: 'FrancoStechina', ahora: new Date(2026, 10, 8) });
+	crearSesion({ miColor, eloMaia: 1200, miElo: 1000, baseSeg: 60, incSeg: 2, miNombre: 'FrancoStechina', ahora: new Date(2026, 10, 8) });
 
 describe('sesion-juego', () => {
 	it('cabecera, jugadas, reloj con incremento y [%clk]', () => {
 		let s = nueva();
-		expect(s.partida.cabecera).toMatchObject({ White: 'FrancoStechina', Black: 'Stockfish nivel 2', Date: '2026.11.08', EnCurso: '1', TimeControl: '60+2' });
+		expect(s.partida.cabecera).toMatchObject({ White: 'FrancoStechina', Black: 'Maia 1200', WhiteElo: '1000', BlackElo: '1200', Date: '2026.11.08', EnCurso: '1', TimeControl: '60+2' });
 		s = mover(s, 'e2e4', 0)!;
 		expect(turnoDelMotor(s)).toBe(true);
 		s = mover(s, 'e7e5', 10_000)!;
@@ -36,7 +36,8 @@ describe('sesion-juego', () => {
 		expect(porTiempo(s, 61_000).fin).toEqual({ resultado: '1-0', motivo: 'tiempo' });
 		expect(mover(s, 'e7e5', 61_000)!.fin?.motivo).toBe('tiempo');
 		expect(rendirse(s).fin?.resultado).toBe('0-1');
-		expect(tablas(s).fin?.resultado).toBe('1/2-1/2');
+		expect(tablas(s, false)).toBe(s); // Maia la rechazó: sigue
+		expect(tablas(s, true).fin?.resultado).toBe('1/2-1/2');
 	});
 	it('triple repetición: tablas a la tercera vez de la misma posición, no antes', () => {
 		let s = nueva();
@@ -51,9 +52,19 @@ describe('sesion-juego', () => {
 		let s = mover(mover(nueva('negras'), 'd2d4', 0)!, 'g8f6', 5000)!;
 		const otra = retomar(leerPgn(escribirPgn(s.partida))!, ['francostechina'], 100_000);
 		expect(otra.miColor).toBe('negras');
-		expect(otra.nivel).toBe(2);
+		expect([otra.eloMaia, otra.miElo]).toEqual([1200, 1000]);
 		expect(otra.reloj.restanteSeg).toEqual({ blancas: 62, negras: 57 });
 		expect(otra.reloj.turno).toBe('blancas');
 		expect(fenActual(otra)).toBe(fenActual(s));
+	});
+	it('retomar una partida vieja contra Stockfish (sin Elo) sigue contra Maia 1100', () => {
+		const s = mover(nueva(), 'e2e4', 0)!;
+		const cab: Record<string, string> = { ...s.partida.cabecera, Black: 'Stockfish nivel 2', Nivel: '2' };
+		delete cab.WhiteElo; delete cab.BlackElo;
+		const otra = retomar({ ...s.partida, cabecera: cab }, ['francostechina'], 1000);
+		expect([otra.eloMaia, otra.miElo]).toEqual([1100, 1100]);
+	});
+	it('jugando con negras, mi Elo va en BlackElo', () => {
+		expect(nueva('negras').partida.cabecera).toMatchObject({ White: 'Maia 1200', WhiteElo: '1200', BlackElo: '1000' });
 	});
 });

@@ -19,7 +19,7 @@ type Respuesta = { id: number; error?: string } & Partial<RespuestaMaia>;
 
 export class Maia {
 	private w: TrabajadorMaia | null = null;
-	private cargado = false;
+	cargado = false; // la pantalla avisa "Cargando a Maia…" mientras sea false
 	private n = 0;
 	private espera: ((r: Respuesta | null) => void) | null = null;
 	private cola: Promise<unknown> = Promise.resolve();

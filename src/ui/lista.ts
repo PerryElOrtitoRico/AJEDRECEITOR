@@ -4,19 +4,25 @@ import type { Ctx } from './main';
 import { esc } from './jugadas';
 
 const RESULTADOS: ResultadoParaMi[] = ['victoria', 'derrota', 'tablas', 'en curso', 'desconocido'];
+// Los tramos que distingue Maia-2: menos de 1100, de a 100, y 2000 o más.
+const ELOS = [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000];
+const ETIQUETA: Record<number, string> = { 1000: '1000 (menos de 1100)', 2000: '2000 o más' };
+// Tu Elo se recuerda por dispositivo; si el almacenamiento no anda, vuelve a 1100.
+const leerMiElo = () => { try { return Number(localStorage.getItem('miElo')) || 1100; } catch { return 1100; } };
 
 export function pantallaLista(app: HTMLElement, ctx: Ctx): () => void {
 	app.innerHTML = `
 		<h1>Partidas</h1>
 		<div class="fila">
-			<button id="nueva">Nueva partida contra el motor</button>
+			<button id="nueva">Nueva partida contra Maia</button>
 			<button id="importar">Importar</button>
 			<select id="filtro"><option value="">Todas</option>${RESULTADOS.map((r) => `<option>${r}</option>`).join('')}</select>
 		</div>
 		<form id="form-nueva" class="caja" hidden>
 			<div class="fila">
 				<label>Color <select name="color"><option value="blancas">Blancas</option><option value="negras">Negras</option><option value="azar">Al azar</option></select></label>
-				<label>Nivel <select name="nivel">${[1, 2, 3, 4, 5].map((n) => `<option>${n}</option>`).join('')}</select></label>
+				<label>Elo de Maia <select name="eloMaia">${ELOS.map((e) => `<option value="${e}"${e === 1100 ? ' selected' : ''}>${ETIQUETA[e] ?? e}</option>`).join('')}</select></label>
+				<label>Tu Elo <input name="miElo" type="number" min="400" max="3000" step="50" value="${leerMiElo()}" style="width:5em"></label>
 				<label>Minutos <input name="min" type="number" min="1" max="180" value="10" style="width:5em"></label>
 				<label>Incremento (s) <input name="inc" type="number" min="0" max="60" value="0" style="width:5em"></label>
 				<button>Jugar</button>
@@ -62,7 +68,9 @@ export function pantallaLista(app: HTMLElement, ctx: Ctx): () => void {
 		e.preventDefault();
 		const f = new FormData(e.target as HTMLFormElement);
 		const color = f.get('color') === 'azar' ? (Math.random() < 0.5 ? 'blancas' : 'negras') : (f.get('color') as 'blancas' | 'negras');
-		ctx.ir({ tipo: 'juego', nueva: { miColor: color, nivel: Number(f.get('nivel')), baseSeg: Number(f.get('min')) * 60, incSeg: Number(f.get('inc')) } });
+		const miElo = Math.min(3000, Math.max(400, Number(f.get('miElo')) || 1100));
+		try { localStorage.setItem('miElo', String(miElo)); } catch { /* sin almacenamiento: no se recuerda */ }
+		ctx.ir({ tipo: 'juego', nueva: { miColor: color, eloMaia: Number(f.get('eloMaia')), miElo, baseSeg: Number(f.get('min')) * 60, incSeg: Number(f.get('inc')) } });
 	};
 	$('#hacer-importar').onclick = async () => {
 		const msg = $('#msg-importar');

@@ -1,4 +1,13 @@
-import { Motor, NIVELES, type Trabajador } from '../src/adaptadores/motor';
+import { Motor, type Busqueda, type Trabajador } from '../src/adaptadores/motor';
+
+// Los 5 niveles que tenía el rival antes de Maia; acá solo sirven de búsquedas de ejemplo.
+const NIVELES: Busqueda[] = [
+	{ skill: 0, profundidad: 1 },
+	{ skill: 2, profundidad: 2 },
+	{ skill: 5, profundidad: 4 },
+	{ skill: 10, profundidad: 6 },
+	{ skill: 15, profundidad: 10 },
+];
 
 // Worker falso que habla UCI. demoraMs = null → nunca responde bestmove (hasta un "stop").
 function falso(demoraMs: number | null, mudo = false) {

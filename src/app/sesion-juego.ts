@@ -1,4 +1,4 @@
-// Partida contra el motor. Inmutable: cada acción devuelve una sesión nueva; el tiempo llega por parámetro.
+// Partida contra Maia. Inmutable: cada acción devuelve una sesión nueva; el tiempo llega por parámetro.
 import { agregarJugada, borrarRama, lineaPrincipal } from '../core/arbol';
 import { caido, crearReloj, iniciar, jugada, restante, type Reloj } from '../core/reloj';
 import type { Color, Partida, Resultado } from '../core/tipos';
@@ -7,7 +7,8 @@ import { FEN_INICIAL, estado, jugar, turno } from '../adaptadores/reglas';
 export interface Sesion {
 	partida: Partida;
 	miColor: Color;
-	nivel: number; // 1..5, índice+1 de NIVELES
+	eloMaia: number;
+	miElo: number;
 	reloj: Reloj;
 	fin: { resultado: Resultado; motivo: string } | null;
 }
@@ -16,16 +17,17 @@ const otro = (c: Color): Color => (c === 'blancas' ? 'negras' : 'blancas');
 const gana = (c: Color): Resultado => (c === 'blancas' ? '1-0' : '0-1');
 const fechaPgn = (d: Date) => `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 
-export function crearSesion(o: { miColor: Color; nivel: number; baseSeg: number; incSeg: number; miNombre: string; ahora: Date }): Sesion {
-	const motor = `Stockfish nivel ${o.nivel}`;
+export function crearSesion(o: { miColor: Color; eloMaia: number; miElo: number; baseSeg: number; incSeg: number; miNombre: string; ahora: Date }): Sesion {
+	const motor = `Maia ${o.eloMaia}`;
+	const [eloB, eloN] = o.miColor === 'blancas' ? [o.miElo, o.eloMaia] : [o.eloMaia, o.miElo];
 	const cabecera: Record<string, string> = {
-		Event: 'Partida contra el motor', Site: 'Ajedrez', Date: fechaPgn(o.ahora),
+		Event: 'Partida contra Maia', Site: 'Ajedrez', Date: fechaPgn(o.ahora),
 		White: o.miColor === 'blancas' ? o.miNombre : motor, Black: o.miColor === 'blancas' ? motor : o.miNombre,
 		Result: '*', TimeControl: o.incSeg ? `${o.baseSeg}+${o.incSeg}` : `${o.baseSeg}`,
-		Nivel: String(o.nivel), Origen: 'app', EnCurso: '1',
+		WhiteElo: String(eloB), BlackElo: String(eloN), Origen: 'app', EnCurso: '1',
 	};
 	const raiz = { id: 'n0', san: '', uci: '', fen: FEN_INICIAL, comentario: '', relojSeg: null, hijos: [] };
-	return { partida: { cabecera, raiz }, miColor: o.miColor, nivel: o.nivel, reloj: crearReloj(o), fin: null };
+	return { partida: { cabecera, raiz }, miColor: o.miColor, eloMaia: o.eloMaia, miElo: o.miElo, reloj: crearReloj(o), fin: null };
 }
 
 export const jugadas = (s: Sesion) => lineaPrincipal(s.partida);
@@ -90,16 +92,18 @@ export function deshacer(s: Sesion, ahoraMs: number): Sesion {
 }
 
 export const rendirse = (s: Sesion) => (s.fin ? s : terminar(s, gana(otro(s.miColor)), 'abandono'));
-// shortcut: el motor siempre acepta las tablas; si se vuelve un atajo para no perder, que acepte solo con evaluación pareja
-export const tablas = (s: Sesion) => (s.fin ? s : terminar(s, '1/2-1/2', 'acuerdo'));
+// Ofrecer tablas: solo termina si Maia acepta (ver aceptaTablas en core/humano).
+export const tablas = (s: Sesion, acepta: boolean) => (s.fin || !acepta ? s : terminar(s, '1/2-1/2', 'acuerdo'));
 
-// Retoma una partida guardada con EnCurso: color, nivel y relojes desde la cabecera y los [%clk]. El reloj corre desde ahoraMs.
+// Retoma una partida guardada con EnCurso: color, Elos y relojes desde la cabecera y los [%clk]. El reloj corre desde ahoraMs.
 export function retomar(partida: Partida, misNombres: string[], ahoraMs: number): Sesion {
 	const c = partida.cabecera;
 	const soyBlancas = misNombres.some((n) => n.toLowerCase() === (c.White ?? '').toLowerCase());
 	const [base, inc] = (c.TimeControl ?? '600').split('+').map(Number);
 	const reloj = crearReloj({ baseSeg: base || 600, incSeg: inc || 0 });
 	for (const n of lineaPrincipal(partida)) if (n.relojSeg !== null) reloj.restanteSeg[otro(turno(n.fen))] = n.relojSeg;
-	const s: Sesion = { partida, miColor: soyBlancas ? 'blancas' : 'negras', nivel: Number(c.Nivel) || 1, reloj, fin: null };
+	// Partidas viejas contra Stockfish no tienen Elo: siguen contra Maia 1100.
+	const [mio, suyo] = soyBlancas ? [c.WhiteElo, c.BlackElo] : [c.BlackElo, c.WhiteElo];
+	const s: Sesion = { partida, miColor: soyBlancas ? 'blancas' : 'negras', eloMaia: Number(suyo) || 1100, miElo: Number(mio) || 1100, reloj, fin: null };
 	return lineaPrincipal(partida).length ? { ...s, reloj: iniciar(reloj, turno(fenActual(s)), ahoraMs) } : s;
 }
