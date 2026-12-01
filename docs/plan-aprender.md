@@ -1,6 +1,6 @@
 # Plan: Aprender (aperturas, medio juego y finales)
 
-Estado: **borrador para aprobar** (01/12/2026). Nada implementado.
+Estado: **aprobado e implementado** en la rama `aprender` (01/12/2026). Falta la prueba de Franco en PC y celular. Resultado del armado: 3.865 variantes, 1.472 alargadas con maestros (promedio 9,8 → 11,2 medias jugadas); 19 temas × 200 ejercicios; 1,9 MB.
 
 ## Para qué
 Franco no sabe aperturas: contra alguien que conoce la teoría pierde por diferencia de conocimiento. Quiere practicar las jugadas "de libro" de cada variante hasta sabérselas, y también patrones de medio juego y finales, concentrándose en lo que elige y en lo que le sale peor.
