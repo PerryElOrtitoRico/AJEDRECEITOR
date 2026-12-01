@@ -63,7 +63,8 @@ const PALABRAS: Record<string, string | [string, string]> = {
 
 const palabra = (p: string, g: 'm' | 'f') => {
 	const t = PALABRAS[p];
-	return t === undefined ? p : typeof t === 'string' ? t : t[g === 'f' ? 1 : 0];
+	if (t === undefined) return p.replace(/'s$/, ''); // "Anderssen's" → "Anderssen"
+	return typeof t === 'string' ? t : t[g === 'f' ? 1 : 0];
 };
 
 // Un tramo sin comas: "Najdorf Variation" → "Variante Najdorf", "Exchange Variation" → "Variante del Cambio".

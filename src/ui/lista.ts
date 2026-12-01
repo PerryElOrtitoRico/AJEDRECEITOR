@@ -12,6 +12,7 @@ const leerMiElo = () => { try { return Number(localStorage.getItem('miElo')) || 
 
 export function pantallaLista(app: HTMLElement, ctx: Ctx): () => void {
 	app.innerHTML = `
+		<button id="aprender" class="boton-grande">Aprender</button>
 		<h1>Partidas</h1>
 		<div class="fila">
 			<button id="nueva">Nueva partida contra Maia</button>
@@ -56,6 +57,7 @@ export function pantallaLista(app: HTMLElement, ctx: Ctx): () => void {
 	};
 	const refrescar = () => void pintar().catch((e) => ($('#pie').textContent = `Error al leer la carpeta: ${e}`));
 
+	$('#aprender').onclick = () => ctx.ir({ tipo: 'aprender' });
 	$('#filtro').onchange = refrescar;
 	$('#filas').onclick = (e) => {
 		const tr = (e.target as HTMLElement).closest('tr');

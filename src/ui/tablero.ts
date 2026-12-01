@@ -45,7 +45,8 @@ export function crearTablero(el: HTMLElement, alMover: (uci: string) => void) {
 		events: {
 			move: (desde, hasta) => {
 				const uci = desde + hasta;
-				if (jugar(fen, uci)) return alMover(uci);
+				// se avisa en el siguiente ciclo: si quien escucha rechaza la jugada y redibuja ahí mismo, chessground lo pisaría
+				if (jugar(fen, uci)) return void setTimeout(() => alMover(uci));
 				// solo una coronación es ilegal sin pieza: se elige con el selector; cancelar vuelve la pieza
 				elegirPieza().then((p) => (p ? alMover(uci + p) : ultima && tablero.mostrar(ultima)));
 			},

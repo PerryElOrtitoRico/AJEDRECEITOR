@@ -10,13 +10,19 @@ import { Repositorio } from '../app/repositorio';
 import { pantallaAnalisis } from './analisis';
 import { pantallaJuego, type Nueva } from './juego';
 import { pantallaLista } from './lista';
+import { pantallaAprender, type Seccion } from './aprender';
+import { pantallaPractica } from './practica';
+import { ProgresoAprender } from '../app/progreso';
+import { id8 } from '../app/utiles';
 
-export type Pantalla = { tipo: 'lista' } | { tipo: 'analisis'; archivo: string } | { tipo: 'juego'; archivo?: string; nueva?: Nueva };
+export type Pantalla = { tipo: 'lista' } | { tipo: 'analisis'; archivo: string } | { tipo: 'juego'; archivo?: string; nueva?: Nueva }
+	| { tipo: 'aprender'; seccion?: Seccion; grupo?: string } | { tipo: 'practica'; seccion: Seccion; grupo: string; id: string };
 
 export interface Ctx {
 	repo: Repositorio;
 	motor: Motor;
 	maia: Maia;
+	progreso: ProgresoAprender;
 	carpeta: string;
 	misNombres: string[];
 	ir: (p: Pantalla) => void;
@@ -29,12 +35,21 @@ const almacen = enTauri ? new AlmacenTauri() : enAndroid ? new AlmacenCapacitor(
 // El Worker de verdad cumple Trabajador; solo difiere el tipo del evento.
 const motor = new Motor(() => new Worker('engine/stockfish-19-lite-single.js') as unknown as Trabajador);
 const maia = new Maia(() => new Worker(new URL('../adaptadores/maia-worker.ts', import.meta.url), { type: 'module' }) as unknown as TrabajadorMaia, new URL('maia/maia2-rapid.fp16.onnx', document.baseURI).href); // absoluta: el Worker resolvería relativo a assets/
+// Id de este dispositivo para su archivo de progreso (aprender-<id>.json); sin almacenamiento, uno nuevo por sesión.
+function dispositivo(): string {
+	try {
+		const id = localStorage.getItem('dispositivo') ?? id8();
+		localStorage.setItem('dispositivo', id);
+		return id;
+	} catch { return id8(); }
+}
 let salir: () => void = () => {};
 
 const ctx: Ctx = {
 	repo: new Repositorio(almacen),
 	motor,
 	maia,
+	progreso: new ProgresoAprender(almacen, dispositivo()),
 	carpeta: enTauri ? await (almacen as AlmacenTauri).carpeta() : enAndroid ? (almacen as AlmacenCapacitor).carpeta : '(navegador: en memoria, se pierde al cerrar)',
 	misNombres: ['FrancoStechina', 'Franco_Stechina'],
 	ir(p) {
@@ -44,6 +59,8 @@ const ctx: Ctx = {
 		salir =
 			p.tipo === 'lista' ? pantallaLista(app, ctx)
 			: p.tipo === 'analisis' ? pantallaAnalisis(app, ctx, p.archivo)
+			: p.tipo === 'aprender' ? pantallaAprender(app, ctx, p.seccion, p.grupo)
+			: p.tipo === 'practica' ? pantallaPractica(app, ctx, p.seccion, p.grupo, p.id)
 			: pantallaJuego(app, ctx, p);
 	},
 };

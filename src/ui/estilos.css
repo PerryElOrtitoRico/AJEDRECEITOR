@@ -55,3 +55,16 @@ dialog.coronar { background: var(--panel); color: var(--texto); border: 1px soli
 dialog.coronar::backdrop { background: rgb(0 0 0 / .4); }
 dialog.coronar button { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
 dialog.coronar button span { font-size: 36px; line-height: 1.1; }
+
+/* Aprender */
+.boton-grande { display: block; width: 100%; font-size: 22px; font-weight: 600; padding: 14px; margin-bottom: 14px; border-color: var(--acento); }
+.secciones { display: flex; flex-direction: column; gap: 10px; height: calc(100vh - 90px); }
+.secciones button { flex: 1; font-size: 26px; font-weight: 600; }
+.lista-aprender .item { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--borde); border-radius: 3px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; }
+.lista-aprender .item:hover { background: var(--actual); }
+.lista-aprender .nombre { flex: 1; min-width: 0; }
+.lista-aprender .nombre small { display: block; color: var(--suave); font-size: 12px; overflow-wrap: anywhere; }
+.lista-aprender .promedio { font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
+.estrella { border: none; background: none; font-size: 20px; padding: 0 4px; color: var(--borde); }
+.estrella.activa { color: #d9a400; }
+#favoritos[aria-pressed="true"] { border-color: var(--acento); background: var(--actual); }

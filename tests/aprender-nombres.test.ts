@@ -14,6 +14,7 @@ describe('traducción de nombres de aperturas', () => {
 		["King's Indian Defense: Classical Variation", 'Defensa India de Rey: Variante Clásica'],
 		['French Defense: Classical Variation', 'Defensa Francesa: Variante Clásica'],
 		['Scotch Game: Classical Attack', 'Apertura Escocesa: Ataque Clásico'],
+		["Anderssen's Opening", 'Apertura Anderssen'],
 	])('%s', (en, es) => expect(traducirNombre(en)).toBe(es));
 });
 
