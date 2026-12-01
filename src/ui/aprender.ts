@@ -5,7 +5,7 @@ import type { Ctx } from './main';
 import { esc } from './jugadas';
 
 export type Seccion = 'aperturas' | 'medio' | 'final';
-export interface Variante { id: string; familia: string; familiaEn: string; nombre: string; nombreEn: string; eco: string; color: Color; ucis: string[]; libro: number }
+export interface Variante { id: string; familia: string; familiaEn: string; nombre: string; nombreEn: string; eco: string; pgn: string; color: Color; ucis: string[]; libro: number }
 export interface Ejercicio { id: string; fen: string; ucis: string[]; puntaje: number }
 export interface Tema { id: string; fase: 'medio' | 'final'; nombre: string; ejercicios: Ejercicio[] }
 
@@ -101,7 +101,7 @@ export function pantallaAprender(app: HTMLElement, ctx: Ctx, seccion?: Seccion, 
 					const h = hojaV(v);
 					return {
 						fav: h.clave, nombre: v.nombre.split(': ').slice(1).join(': ') || 'Línea principal', hojas: [h], abrir: h.practicar,
-						sub: `${v.nombreEn} · ${v.eco} · con ${v.color} · ${Math.ceil(v.ucis.length / 2)} jugadas`, promedio: promedio(p, h.clave),
+						sub: `${v.pgn}${v.ucis.length > v.libro ? ' …' : ''} · ${v.eco} · con ${v.color} · ${Math.ceil(v.ucis.length / 2)} jugadas`, promedio: promedio(p, h.clave),
 					};
 				});
 			}

@@ -15,6 +15,8 @@ describe('traducción de nombres de aperturas', () => {
 		['French Defense: Classical Variation', 'Defensa Francesa: Variante Clásica'],
 		['Scotch Game: Classical Attack', 'Apertura Escocesa: Ataque Clásico'],
 		["Anderssen's Opening", 'Apertura Anderssen'],
+		['London System, with Bd3', 'Sistema Londres, con Bd3'],
+		['Vienna Gambit, with Max Lange Defense: Pierce Gambit', 'Gambito Vienés, con Defensa Max Lange: Gambito Pierce'],
 	])('%s', (en, es) => expect(traducirNombre(en)).toBe(es));
 });
 

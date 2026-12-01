@@ -22,7 +22,7 @@ const NOMBRES: Record<string, string> = {
 	"King's Knight Opening": 'Apertura del Caballo de Rey', "Bishop's Opening": 'Apertura de Alfil', 'Danish Gambit': 'Gambito Danés',
 	'Danish Gambit Accepted': 'Gambito Danés Aceptado', 'Danish Gambit Declined': 'Gambito Danés Rehusado', 'Latvian Gambit': 'Gambito Letón',
 	'Latvian Gambit Accepted': 'Gambito Letón Aceptado', 'Elephant Gambit': 'Gambito del Elefante', 'Irish Gambit': 'Gambito Irlandés',
-	'Hungarian Opening': 'Apertura Húngara', 'Polish Opening': 'Apertura Polaca', 'Polish Defense': 'Defensa Polaca',
+	'Hungarian Opening': 'Apertura Húngara', 'Vienna Gambit': 'Gambito Vienés', 'Polish Opening': 'Apertura Polaca', 'Polish Defense': 'Defensa Polaca',
 	'Portuguese Opening': 'Apertura Portuguesa', 'Czech Defense': 'Defensa Checa', 'Mexican Defense': 'Defensa Mexicana',
 	'Australian Defense': 'Defensa Australiana', 'Basque Opening': 'Apertura Vasca', 'Valencia Opening': 'Apertura Valencia',
 	'Hippopotamus Defense': 'Defensa Hipopótamo', 'Kangaroo Defense': 'Defensa Canguro', 'Rat Defense': 'Defensa de la Rata',
@@ -71,6 +71,7 @@ const palabra = (p: string, g: 'm' | 'f') => {
 function tramo(t: string): string {
 	t = t.trim();
 	if (NOMBRES[t]) return NOMBRES[t]!;
+	if (t.startsWith('with ')) return `con ${tramo(t.slice(5))}`; // "with Max Lange Defense" → "con Defensa Max Lange"
 	const ps = t.split(' ');
 	// "X Gambit Accepted": el tipo puede venir antes de Accepted/Declined
 	let fin = ps.length;
@@ -87,7 +88,7 @@ function tramo(t: string): string {
 export function traducirNombre(en: string): string {
 	const [familia, ...resto] = en.split(': ');
 	const variantes = resto.join(': ');
-	const fam = NOMBRES[familia!] ?? tramo(familia!);
+	const fam = NOMBRES[familia!] ?? familia!.split(', ').map(tramo).join(', ');
 	return variantes ? `${fam}: ${variantes.split(', ').map(tramo).join(', ')}` : fam;
 }
 

@@ -78,7 +78,7 @@ async function aperturas() {
 		ids.add(id);
 		const [familiaEn] = nombreEn!.split(': ');
 		const nombre = traducirNombre(nombreEn!);
-		salida.push({ id, familia: nombre.split(': ')[0], familiaEn, nombre, nombreEn, eco, color: colorDeLinea(ucis), ucis: [...ucis, ...extra], libro: ucis.length });
+		salida.push({ id, familia: nombre.split(': ')[0], familiaEn, nombre, nombreEn, eco, pgn, color: colorDeLinea(ucis), ucis: [...ucis, ...extra], libro: ucis.length });
 		largoLibro += ucis.length; largoTotal += ucis.length + extra.length;
 		if (i % 200 === 0) console.log(`aperturas ${i}/${filas.length}`);
 	}
