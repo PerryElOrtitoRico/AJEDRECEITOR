@@ -13,6 +13,10 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Android 15 dibuja la app detrás de las barras del sistema: la WebView se corre (adjustMarginsForEdgeToEdge) y esto pinta lo que queda detrás con el gris de la barra lateral. -->
+        <item name="android:windowBackground">@color/barras</item>
+        <item name="android:windowLightStatusBar">@bool/barras_claras</item>
+        <item name="android:windowLightNavigationBar">@bool/barras_claras</item>
     </style>
 
 

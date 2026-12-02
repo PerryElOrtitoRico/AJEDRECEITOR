@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="barras">#2A2A2C</color>
+    <bool name="barras_claras">false</bool>
+</resources>
