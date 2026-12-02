@@ -8,7 +8,7 @@ import { crearTablero } from './tablero';
 
 export function pantallaAnalisis(app: HTMLElement, ctx: Ctx, archivo: string): () => void {
 	app.innerHTML = `
-		<div class="fila"><button id="volver">← Partidas</button><strong id="titulo"></strong><span id="estado" class="suave"></span></div>
+		<header class="barra"><button id="volver">← Partidas</button><strong id="titulo"></strong><span id="estado" class="suave"></span></header>
 		<div class="con-tablero">
 			<div><div class="tablero" id="tablero"></div>
 				<div class="fila" style="margin-top:8px">

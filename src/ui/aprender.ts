@@ -30,18 +30,17 @@ let soloFavoritos = false; // se recuerda mientras la app esté abierta
 export function pantallaAprender(app: HTMLElement, ctx: Ctx, seccion?: Seccion, grupo?: string): () => void {
 	if (!seccion) {
 		app.innerHTML = `
-			<div class="fila"><button id="volver">← Partidas</button><strong>Aprender</strong></div>
+			<header class="barra"><strong>Aprender</strong></header>
 			<div class="secciones">${(Object.keys(TITULOS) as Seccion[]).map((s) => `<button data-s="${s}">${TITULOS[s]}</button>`).join('')}</div>`;
 		app.querySelector<HTMLElement>('.secciones')!.onclick = (e) => {
 			const s = (e.target as HTMLElement).closest('button')?.dataset.s as Seccion | undefined;
 			if (s) ctx.ir({ tipo: 'aprender', seccion: s });
 		};
-		app.querySelector<HTMLElement>('#volver')!.onclick = () => ctx.ir({ tipo: 'lista' });
 		return () => {};
 	}
 
 	app.innerHTML = `
-		<div class="fila"><button id="volver">←</button><strong id="titulo"></strong></div>
+		<header class="barra"><button id="volver" aria-label="Volver">←</button><strong id="titulo"></strong></header>
 		<div class="fila"><button id="favoritos" aria-pressed="false">★ Solo favoritos</button><button id="flojo">Repasar lo más flojo</button><span id="msg" class="suave"></span></div>
 		<div id="lista" class="lista-aprender"></div>`;
 	const $ = <T extends HTMLElement>(s: string) => app.querySelector<T>(s)!;

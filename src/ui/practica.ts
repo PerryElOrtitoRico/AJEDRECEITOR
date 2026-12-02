@@ -10,7 +10,7 @@ import { crearTablero } from './tablero';
 
 export function pantallaPractica(app: HTMLElement, ctx: Ctx, seccion: Seccion, grupo: string, id: string): () => void {
 	app.innerHTML = `
-		<div class="fila"><button id="volver">←</button><strong id="titulo"></strong></div>
+		<header class="barra"><button id="volver" aria-label="Volver">←</button><strong id="titulo"></strong></header>
 		<div class="con-tablero">
 			<div><div class="tablero" id="tablero"></div></div>
 			<div class="caja">

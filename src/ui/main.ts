@@ -44,6 +44,8 @@ function dispositivo(): string {
 	} catch { return id8(); }
 }
 let salir: () => void = () => {};
+const navegacion = [...document.querySelectorAll<HTMLAnchorElement>('.lateral [data-ir]')];
+for (const a of navegacion) a.onclick = (e) => { e.preventDefault(); ctx.ir({ tipo: a.dataset.ir as 'lista' | 'aprender' }); };
 
 const ctx: Ctx = {
 	repo: new Repositorio(almacen),
@@ -53,6 +55,8 @@ const ctx: Ctx = {
 	carpeta: enTauri ? await (almacen as AlmacenTauri).carpeta() : enAndroid ? (almacen as AlmacenCapacitor).carpeta : '(navegador: en memoria, se pierde al cerrar)',
 	misNombres: ['FrancoStechina', 'Franco_Stechina'],
 	ir(p) {
+		const seccion = p.tipo === 'aprender' || p.tipo === 'practica' ? 'aprender' : 'lista';
+		for (const a of navegacion) a.dataset.ir === seccion ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
 		salir();
 		app.replaceChildren();
 		motor.detener();
@@ -67,7 +71,7 @@ const ctx: Ctx = {
 // En Android, sin "acceso a todos los archivos" no se ven las partidas de Syncthing: se pide antes de entrar.
 async function arrancar(): Promise<void> {
 	if (!enAndroid || (await Permisos.estado()).concedido) return ctx.ir({ tipo: 'lista' });
-	app.innerHTML = `<h1>AJEDRECEITOR</h1><div class="caja"><p>Para ver las partidas que sincroniza Syncthing en <b>${ctx.carpeta}</b>, la app necesita el permiso <b>Acceso a todos los archivos</b>.</p><button id="permiso">Dar permiso</button></div>`;
+	app.innerHTML = `<h1>Dar permiso</h1><div class="caja"><p>Para ver las partidas que sincroniza Syncthing en <b>${ctx.carpeta}</b>, la app necesita el permiso <b>Acceso a todos los archivos</b>.</p><button id="permiso">Dar permiso</button></div>`;
 	document.getElementById('permiso')!.onclick = () => void Permisos.pedir();
 	document.addEventListener('visibilitychange', async function alVolver() {
 		if (document.visibilityState === 'visible' && (await Permisos.estado()).concedido) {

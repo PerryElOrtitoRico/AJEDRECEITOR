@@ -12,11 +12,9 @@ const leerMiElo = () => { try { return Number(localStorage.getItem('miElo')) || 
 
 export function pantallaLista(app: HTMLElement, ctx: Ctx): () => void {
 	app.innerHTML = `
-		<button id="aprender" class="boton-grande">Aprender</button>
-		<h1>Partidas</h1>
+		<header class="barra"><strong>Partidas</strong>
+			<span class="derecha"><button id="importar">Importar</button><button id="nueva" class="principal">Nueva partida contra Maia</button></span></header>
 		<div class="fila">
-			<button id="nueva">Nueva partida contra Maia</button>
-			<button id="importar">Importar</button>
 			<select id="filtro"><option value="">Todas</option>${RESULTADOS.map((r) => `<option>${r}</option>`).join('')}</select>
 		</div>
 		<form id="form-nueva" class="caja" hidden>
@@ -26,7 +24,7 @@ export function pantallaLista(app: HTMLElement, ctx: Ctx): () => void {
 				<label>Tu Elo <input name="miElo" type="number" min="400" max="3000" step="50" value="${leerMiElo()}" style="width:5em"></label>
 				<label>Minutos <input name="min" type="number" min="1" max="180" value="10" style="width:5em"></label>
 				<label>Incremento (s) <input name="inc" type="number" min="0" max="60" value="0" style="width:5em"></label>
-				<button>Jugar</button>
+				<button class="principal">Jugar</button>
 			</div>
 		</form>
 		<div id="caja-importar" class="caja" hidden>
@@ -57,7 +55,6 @@ export function pantallaLista(app: HTMLElement, ctx: Ctx): () => void {
 	};
 	const refrescar = () => void pintar().catch((e) => ($('#pie').textContent = `Error al leer la carpeta: ${e}`));
 
-	$('#aprender').onclick = () => ctx.ir({ tipo: 'aprender' });
 	$('#filtro').onchange = refrescar;
 	$('#filas').onclick = (e) => {
 		const tr = (e.target as HTMLElement).closest('tr');

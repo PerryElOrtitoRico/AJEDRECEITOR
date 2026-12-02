@@ -15,7 +15,7 @@ export interface Nueva { miColor: Color; eloMaia: number; miElo: number; baseSeg
 
 export function pantallaJuego(app: HTMLElement, ctx: Ctx, p: Extract<Pantalla, { tipo: 'juego' }>): () => void {
 	app.innerHTML = `
-		<div class="fila"><button id="volver">← Partidas</button><strong id="titulo"></strong><span id="estado" class="suave"></span></div>
+		<header class="barra"><button id="volver">← Partidas</button><strong id="titulo"></strong><span id="estado" class="suave"></span></header>
 		<div class="con-tablero">
 			<div><div class="fila"><span class="reloj" id="reloj-arriba"></span></div>
 				<div class="tablero" id="tablero"></div>
