@@ -26,7 +26,8 @@ body {
 }
 
 /* Ventana: barra lateral de 176 px + contenido; en el celular la navegación se apila arriba. */
-.ventana { display: grid; grid-template-columns: 176px 1fr; min-height: 100dvh; }
+/* clip: las coordenadas de chessground se pasan unos px a la derecha y en el celular corrían la pantalla de costado. */
+.ventana { display: grid; grid-template-columns: 176px 1fr; min-height: 100dvh; overflow-x: clip; }
 .lateral { background: var(--lateral); border-right: 1px solid var(--lateral-linea); padding: 12px 8px; position: sticky; top: 0; height: 100dvh; }
 .lateral .sec { font-size: 11px; font-weight: 600; color: var(--suave); padding: 4px 8px 6px; letter-spacing: .02em; }
 .lateral a { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; color: var(--texto); text-decoration: none; cursor: pointer; }
@@ -72,6 +73,9 @@ th { text-align: left; font-weight: 500; font-size: 12px; color: var(--suave); p
 td { padding: 7px 8px; }
 tbody tr:nth-child(even) td { background: var(--alterna); }
 tbody tr { cursor: pointer; }
+td { white-space: nowrap; }
+/* En el celular la tabla de partidas no entra: se desliza de costado sin correr el resto de la pantalla. */
+@media (max-width: 760px) { table { display: block; overflow-x: auto; } }
 tbody tr:hover td { background: var(--hover); }
 .etiqueta { font-size: 12px; font-weight: 500; color: var(--aviso-texto); background: var(--aviso-fondo); border-radius: 5px; padding: 2px 8px; }
 
@@ -85,6 +89,8 @@ tbody tr:hover td { background: var(--hover); }
 .jugadas .j:hover { background: var(--hover); }
 .jugadas .j.actual { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
 .jugadas .num { color: var(--suave); margin-left: 4px; }
+/* inline-block: las jugadas vienen pegadas sin espacios y, si no, la lista no se parte en renglones. */
+.jugadas .j, .jugadas .num { display: inline-block; }
 .jugadas .com { color: var(--suave); font-style: italic; margin: 0 4px; }
 .jugadas .rama { color: var(--suave); font-size: 13px; }
 /* Reloj: el que corre se rellena con el acento; con poco tiempo, rojo y ⚠. */
