@@ -1,70 +1,118 @@
-/* Estilo rústico: grises, bordes de 1 px, esquinas de 3 px, sin sombras, letra del sistema. */
+/* Estilo FrancOS «como macOS»: tokens comunes a las seis apps, acento violeta de AJEDRECEITOR, Inter, claro/oscuro. */
+@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url('./fuentes/Inter-Regular.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url('./fuentes/Inter-SemiBold.woff2') format('woff2'); }
 :root {
-	--fondo: #f2f2f2; --panel: #ffffff; --texto: #222; --suave: #777; --borde: #bbb;
-	--acento: #3b6ea5; --actual: #d6e4f2; --peligro: #a33;
+	--lateral: #ECECEE; --lateral-linea: #DADADD; --fondo: #FFFFFF; --alterna: #F5F5F7; --linea: #E5E5E8;
+	--texto: #1D1D1F; --suave: #8A8A8E; --control: #FFFFFF; --hover: rgb(0 0 0 / .05); --activo: rgb(0 0 0 / .09);
+	--acento: #AF52DE; --acento-texto: #8944AB; --sobre-acento: #FFFFFF;
+	--peligro: #D70015; --aviso-fondo: #FFF1D6; --aviso-texto: #8A5300; --estrella: #FF9F0A;
 	color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-	:root { --fondo: #1d1d1d; --panel: #262626; --texto: #ddd; --suave: #999; --borde: #444; --acento: #7aa7d6; --actual: #34465a; --peligro: #e07070; color-scheme: dark; }
+	:root {
+		--lateral: #2A2A2C; --lateral-linea: #3A3A3C; --fondo: #1E1E1E; --alterna: #232325; --linea: #3A3A3C;
+		--texto: #F5F5F7; --suave: #98989D; --control: #2C2C2E; --hover: rgb(255 255 255 / .06); --activo: rgb(255 255 255 / .1);
+		--acento: #BF5AF2; --acento-texto: #DA8FFF;
+		--peligro: #FF6961; --aviso-fondo: #4A3A1A; --aviso-texto: #FFD60A;
+		color-scheme: dark;
+	}
 }
 * { box-sizing: border-box; }
 html { background: var(--fondo); }
 body {
 	margin: 0; background: var(--fondo); color: var(--texto);
-	font: 15px/1.4 system-ui, sans-serif;
+	font: 14px/1.45 Inter, system-ui, sans-serif; font-feature-settings: 'tnum';
 	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-#app { max-width: 1200px; margin: 0 auto; padding: 12px 16px; }
-h1 { font-size: 20px; margin: 0 0 10px; }
-button, select, input, textarea {
-	font: inherit; color: inherit; background: var(--panel);
-	border: 1px solid var(--borde); border-radius: 3px; padding: 5px 10px;
+
+/* Ventana: barra lateral de 176 px + contenido; en el celular la navegación se apila arriba. */
+.ventana { display: grid; grid-template-columns: 176px 1fr; min-height: 100dvh; }
+.lateral { background: var(--lateral); border-right: 1px solid var(--lateral-linea); padding: 12px 8px; position: sticky; top: 0; height: 100dvh; }
+.lateral .sec { font-size: 11px; font-weight: 600; color: var(--suave); padding: 4px 8px 6px; letter-spacing: .02em; }
+.lateral a { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; color: var(--texto); text-decoration: none; cursor: pointer; }
+.lateral a:hover { background: var(--hover); }
+.lateral a[aria-current='page'] { background: var(--activo); font-weight: 600; }
+.lateral .ic { width: 20px; height: 20px; border-radius: 5px; display: inline-grid; place-items: center; color: #fff; font-size: 13px; line-height: 1; }
+#app { min-width: 0; padding: 0 16px 16px; }
+@media (max-width: 760px) {
+	.ventana { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+	.lateral { position: static; height: auto; display: flex; gap: 6px; align-items: center; border-right: 0; border-bottom: 1px solid var(--lateral-linea); padding: 8px; }
+	.lateral .sec { padding: 0 8px 0 4px; }
+	.lateral a { flex: 1; justify-content: center; }
 }
-button { cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--acento); }
-button:disabled { opacity: .45; cursor: default; }
+
+/* Barra superior de cada pantalla: título, contexto y la acción principal a la derecha. */
+.barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 46px; padding: 6px 16px; margin: 0 -16px 14px; border-bottom: 1px solid var(--linea); }
+.barra strong, .barra b { font-size: 15px; font-weight: 600; }
+.barra .derecha { margin-left: auto; display: flex; gap: 8px; }
+h1 { font-size: 20px; font-weight: 600; margin: 14px 0 10px; }
+
+button, select, input, textarea {
+	font: inherit; color: inherit; background: var(--control);
+	border: 1px solid var(--linea); border-radius: 6px; padding: 5px 12px;
+}
+button { cursor: pointer; font-weight: 500; }
+button:hover:not(:disabled) { background: var(--hover); }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .lateral a:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+button:disabled { opacity: .4; cursor: default; }
+button.principal { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+button.principal:hover:not(:disabled) { background: var(--acento); filter: brightness(1.08); }
 textarea { width: 100%; resize: vertical; }
+label { color: var(--suave); }
+label select, label input { color: var(--texto); margin-left: 4px; }
 .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-.caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 3px; padding: 10px; margin-bottom: 10px; }
+.caja { background: var(--fondo); border: 1px solid var(--linea); border-radius: 9px; padding: 12px; margin-bottom: 12px; }
 .suave { color: var(--suave); }
+/* Estados por forma además de color: el error lleva ⚠. */
 .error { color: var(--peligro); }
-table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--borde); }
-td, th { padding: 6px 8px; border-bottom: 1px solid var(--borde); text-align: left; }
+.error::before { content: '⚠ '; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; font-size: 12px; color: var(--suave); padding: 6px 8px; border-bottom: 1px solid var(--linea); }
+td { padding: 7px 8px; }
+tbody tr:nth-child(even) td { background: var(--alterna); }
 tbody tr { cursor: pointer; }
-tbody tr:hover { background: var(--actual); }
-.etiqueta { font-size: 12px; border: 1px solid var(--borde); border-radius: 3px; padding: 0 5px; }
+tbody tr:hover td { background: var(--hover); }
+.etiqueta { font-size: 12px; font-weight: 500; color: var(--aviso-texto); background: var(--aviso-fondo); border-radius: 5px; padding: 2px 8px; }
 
 /* Pantallas con tablero: lado a lado en la PC y la tablet horizontal, apiladas en el celular. */
 .con-tablero { display: grid; grid-template-columns: minmax(280px, 640px) minmax(260px, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 760px) { .con-tablero { grid-template-columns: 1fr; } }
-.tablero { width: 100%; max-width: calc(100vh - 200px); aspect-ratio: 1; }
-@media (max-width: 760px) { .tablero { max-width: none; } }
-.jugadas { max-height: 50vh; overflow-y: auto; line-height: 1.8; }
-.jugadas .j { white-space: nowrap; cursor: pointer; padding: 1px 3px; border-radius: 3px; }
-.jugadas .j:hover { background: var(--actual); }
-.jugadas .j.actual { background: var(--acento); color: var(--panel); }
+@media (max-width: 900px) { .con-tablero { grid-template-columns: 1fr; } }
+.tablero { width: 100%; max-width: calc(100dvh - 200px); aspect-ratio: 1; }
+@media (max-width: 900px) { .tablero { max-width: none; } }
+.jugadas { max-height: 50vh; overflow-y: auto; line-height: 1.9; }
+.jugadas .j { white-space: nowrap; cursor: pointer; padding: 2px 4px; border-radius: 5px; }
+.jugadas .j:hover { background: var(--hover); }
+.jugadas .j.actual { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
 .jugadas .num { color: var(--suave); margin-left: 4px; }
 .jugadas .com { color: var(--suave); font-style: italic; margin: 0 4px; }
-.jugadas .rama { color: var(--suave); font-size: 14px; }
-.reloj { font-size: 26px; font-variant-numeric: tabular-nums; padding: 2px 10px; border: 1px solid var(--borde); border-radius: 3px; display: inline-block; min-width: 110px; text-align: right; }
-.reloj.corre { border-color: var(--acento); }
+.jugadas .rama { color: var(--suave); font-size: 13px; }
+/* Reloj: el que corre se rellena con el acento; con poco tiempo, rojo y ⚠. */
+.reloj { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 2px 12px; border: 1px solid var(--linea); border-radius: 8px; display: inline-block; min-width: 130px; text-align: right; }
+.reloj.corre { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
 .reloj.poco { color: var(--peligro); }
+.reloj.corre.poco { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.reloj.poco::before { content: '⚠ '; font-size: 20px; }
 
 /* Selector de coronación */
-dialog.coronar { background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 3px; padding: 12px 16px; }
-dialog.coronar::backdrop { background: rgb(0 0 0 / .4); }
-dialog.coronar button { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
+dialog.coronar { background: var(--fondo); color: var(--texto); border: 1px solid var(--linea); border-radius: 12px; padding: 14px 18px; box-shadow: 0 12px 32px rgb(0 0 0 / .2); }
+dialog.coronar::backdrop { background: rgb(0 0 0 / .35); }
+dialog.coronar button { display: flex; flex-direction: column; align-items: center; min-width: 68px; }
 dialog.coronar button span { font-size: 36px; line-height: 1.1; }
 
 /* Aprender */
-.boton-grande { display: block; width: 100%; font-size: 22px; font-weight: 600; padding: 14px; margin-bottom: 14px; border-color: var(--acento); }
-.secciones { display: flex; flex-direction: column; gap: 10px; height: calc(100vh - 90px); }
-.secciones button { flex: 1; font-size: 26px; font-weight: 600; }
-.lista-aprender .item { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--borde); border-radius: 3px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; }
-.lista-aprender .item:hover { background: var(--actual); }
+.secciones { display: flex; flex-direction: column; gap: 10px; height: calc(100dvh - 90px); }
+@media (max-width: 760px) { .secciones { height: calc(100dvh - 150px); } }
+.secciones button { flex: 1; font-size: 24px; font-weight: 600; border-radius: 10px; }
+.secciones button:hover { border-color: var(--acento); color: var(--acento-texto); }
+.lista-aprender .item { display: flex; align-items: center; gap: 10px; border-radius: 6px; padding: 8px 10px; cursor: pointer; }
+.lista-aprender .item:nth-child(even) { background: var(--alterna); }
+.lista-aprender .item:hover { background: var(--hover); }
 .lista-aprender .nombre { flex: 1; min-width: 0; }
 .lista-aprender .nombre small { display: block; color: var(--suave); font-size: 12px; overflow-wrap: anywhere; }
 .lista-aprender .promedio { font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
-.estrella { border: none; background: none; font-size: 20px; padding: 0 4px; color: var(--borde); }
-.estrella.activa { color: #d9a400; }
-#favoritos[aria-pressed="true"] { border-color: var(--acento); background: var(--actual); }
+/* Favorito: estrella hueca o rellena (forma), no solo de otro color. */
+.estrella { border: none; background: none; font-size: 20px; padding: 0 4px; color: transparent; -webkit-text-stroke: 1.3px var(--suave); }
+.estrella:hover:not(:disabled) { background: none; }
+.estrella.activa { color: var(--estrella); -webkit-text-stroke: 0; }
+#favoritos[aria-pressed='true'] { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
