@@ -122,3 +122,15 @@ dialog.coronar button span { font-size: 36px; line-height: 1.1; }
 .estrella:hover:not(:disabled) { background: none; }
 .estrella.activa { color: var(--estrella); -webkit-text-stroke: 0; }
 #favoritos[aria-pressed='true'] { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+
+/* Pantallas táctiles: todo lo que se toca mide al menos 48 px (= 48 dp en la WebView). */
+@media (pointer: coarse) {
+	button, select, input:not([type='file']), .lateral a { min-height: 48px; }
+	.estrella { min-width: 48px; }
+	.barra { min-height: 56px; }
+	td { padding-top: 14px; padding-bottom: 14px; }
+	.lista-aprender .item { min-height: 56px; }
+	.jugadas { line-height: 1; }
+	.jugadas .j { min-height: 48px; min-width: 44px; padding: 15px 6px; text-align: center; }
+	.jugadas .num { margin-left: 6px; }
+}
